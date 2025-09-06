@@ -12,6 +12,10 @@ class Issue {
   final DateTime reportedAt;
   final int? reportedBy;
 
+  final int? assignedTo; // User ID of the assigned authority
+  final String? priority; // e.g., 'Low', 'Medium', 'High', 'Critical'
+  final String? adminComments;
+
   Issue({
     required this.id,
     required this.title,
@@ -23,6 +27,10 @@ class Issue {
     required this.longitude,
     required this.reportedAt,
     this.reportedBy,
+
+    this.assignedTo, // Add to constructor
+    this.priority, // Add to constructor
+    this.adminComments, // Add to constructor
   });
 
   // Factory constructor to create an Issue from a JSON map (useful for backend integration later)
@@ -42,6 +50,10 @@ class Issue {
     // reportedBy: json['reported_by'] is int ? json['reported_by'] : null,
     reportedBy: json['reported_by'] != null ? int.tryParse(json['reported_by'].toString()) : null,
  // Debugging line to see the JSON being parsed
+
+    assignedTo: json['assigned_to'] != null ? int.tryParse(json['assigned_to'].toString()) : null,
+    priority: json['priority'] as String?,
+    adminComments: json['admin_comments'] as String?,
   );
 }
   
@@ -60,6 +72,10 @@ class Issue {
       'longitude': longitude,
       'reported_at': reportedAt.toIso8601String(),
       'reported_by': reportedBy,
+
+      'assigned_to': assignedTo,
+      'priority': priority,
+      'admin_comments': adminComments,
     };
   }
 }

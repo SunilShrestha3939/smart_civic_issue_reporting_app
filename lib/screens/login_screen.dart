@@ -6,6 +6,8 @@ import 'package:smart_civic_app/screens/home_screen.dart';
 import 'package:smart_civic_app/screens/registration_screen.dart';
 import 'package:smart_civic_app/providers/app_provider.dart'; // Import AppProvider
 import 'package:smart_civic_app/utils/constants.dart';
+import 'package:smart_civic_app/screens/admin_dashboard_screen.dart'; // Import AdminDashboardScreen
+import 'package:smart_civic_app/screens/authority_dashboard_screen.dart'; // Import AuthorityDashboard
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -53,20 +55,51 @@ class _LoginScreenState extends State<LoginScreen> {
         );
 
         if (response.statusCode == 200) {
-          final responseData = json.decode(response.body);
-          final token = responseData['access']; // must match with your Django backend's response structure
-          // You might also get user data here: final user = responseData['user'];
+          // final responseData = json.decode(response.body);
+          // final token = responseData['access']; // must match with your Django backend's response structure
+          // // You might also get user data here: final user = responseData['user'];
 
-          await appProvider.saveAuthToken(token); // Stores the token in SharedPreferences and updates AppProvider's state.
+          // await appProvider.saveAuthToken(token); // Stores the token in SharedPreferences and updates AppProvider's state.
+
+          // ScaffoldMessenger.of(context).showSnackBar(
+          //   const SnackBar(content: Text('Login successful!')),
+          // );
+
+          // // Navigate to Home Screen and replace the current route
+          // Navigator.of(context).pushReplacement(
+          //   MaterialPageRoute(builder: (context) => const HomeScreen()),
+          // );
+
+          final responseData = json.decode(response.body);
+          final token = responseData['access'];
+          // Assuming your backend also sends user role information with the login response.
+          // If not, you might need to fetch user details separately after login.
+          // For now, let's assume appProvider.saveAuthToken also loads role, or
+          // that loadUserRole() is called implicitly or explicitly by appProvider.
+          // Make sure AppProvider.saveAuthToken also updates isAdmin/isAuthority correctly.
+
+          await appProvider.saveAuthToken(token);
+          // Assuming saveAuthToken() or a subsequent call sets appProvider.isAdmin and appProvider.isAuthority
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Login successful!')),
           );
 
-          // Navigate to Home Screen and replace the current route
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => const HomeScreen()),
-          );
+          // --- NEW: Role-Based Navigation after Login ---
+          if (appProvider.isAdmin) {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (context) => const AdminDashboardScreen()),
+            );
+          } else if (appProvider.isAuthority) {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (context) => const AuthorityDashboardScreen()),
+            );
+          } else {
+            // Default for regular users
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (context) => const HomeScreen()),
+            );
+          }
         } else {
           final errorData = json.decode(response.body);
           final errorMessage = errorData['detail'] ?? 'Login failed. Please check your credentials.'; // Adjust based on Django error key
@@ -217,3 +250,10 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
+
+// Important consideration for AppProvider:
+// For appProvider.isAdmin and appProvider.isAuthority to work correctly immediately after saveAuthToken(), your AppProvider should:
+
+// Either receive the role information directly in the login response and set _isAdmin and _isAuthority when saveAuthToken is called.
+
+// Or, have saveAuthToken trigger a call to a backend endpoint (e.g., /user/me/) that retrieves the user's detailed profile and roles, then updates the _isAdmin and _isAuthority flags in AppProvider and calls notifyListeners().

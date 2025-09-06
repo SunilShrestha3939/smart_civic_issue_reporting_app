@@ -6,6 +6,7 @@ import 'package:smart_civic_app/screens/home_screen.dart';
 import 'package:smart_civic_app/screens/issue_map_screen.dart';
 import 'package:smart_civic_app/screens/login_screen.dart';
 import 'package:smart_civic_app/screens/view_issues_screen.dart'; 
+import 'package:smart_civic_app/screens/authority_dashboard_screen.dart';
 
 class SplashScreen extends StatefulWidget { //stateful because it has a state that can change over time, such as showing a loading indicator or navigating to another screen after a delay.
   const SplashScreen({super.key});
@@ -43,31 +44,66 @@ class _SplashScreenState extends State<SplashScreen> {
     // For simplicity, we assume _loadAuthToken completes quickly or before UI is ready.
 
     // _loadAuthToken assigns true or false to _isLoggedIn based on whether a token exists.
+    // if (appProvider.isLoggedIn) {
+    //   // Navigator manages a stack of routes (screens).
+    //   // [Navigator.of(context)]: Gets the nearest Navigator in the widget tree. 
+    //   // [pushReplacement()]: Instead of just pushing a new screen on top, pushReplacement replaces the current screen (the splash screen) with the new one (LoginScreen). This prevents the user from going back to the splash screen using the back button.
+    //   // [MaterialPageRoute(builder: (context) => const LoginScreen())]: Defines the route to the LoginScreen. [builder] is a function that returns the widget for the new route.
+    //   Navigator.of(context).pushReplacement(
+    //     MaterialPageRoute(builder: (context) => const HomeScreen()),
+    //   );
+    // } else if (!appProvider.isLoggedIn && appProvider.forcedLogout) {
+    //   WidgetsBinding.instance.addPostFrameCallback((_) {
+    //       ScaffoldMessenger.of(context).showSnackBar(
+    //       const SnackBar(
+    //         content: Text('Session expired. Please log in again.'),
+    //         backgroundColor: Colors.red,
+    //       ),
+    //     );
+    //     Navigator.of(context).pushReplacement(
+    //       MaterialPageRoute(builder: (context) => const LoginScreen()),
+    //     );
+    //   });
+    // } else {
+    //   Navigator.of(context).pushReplacement(
+    //     MaterialPageRoute(builder: (context) => const LoginScreen()),
+    //   );
+    // }
+
     if (appProvider.isLoggedIn) {
-      // Navigator manages a stack of routes (screens).
-      // [Navigator.of(context)]: Gets the nearest Navigator in the widget tree. 
-      // [pushReplacement()]: Instead of just pushing a new screen on top, pushReplacement replaces the current screen (the splash screen) with the new one (LoginScreen). This prevents the user from going back to the splash screen using the back button.
-      // [MaterialPageRoute(builder: (context) => const LoginScreen())]: Defines the route to the LoginScreen. [builder] is a function that returns the widget for the new route.
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => const HomeScreen()),
-      );
-    } else if (!appProvider.isLoggedIn && appProvider.forcedLogout) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+        // --- NEW: Role-Based Navigation from Splash Screen ---
+        if (appProvider.isAdmin) {
+          // Navigator.of(context).pushReplacement(
+          //   MaterialPageRoute(builder: (context) => const AdminDashboardScreen()),
+          // );
+          Navigator.of(context).pushReplacementNamed('/admin_dashboard');
+        } else if (appProvider.isAuthority) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const AuthorityDashboardScreen()),
+          );
+        } else {
+          // Default for regular users
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+          );
+        }
+      } else if (!appProvider.isLoggedIn && appProvider.forcedLogout) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
           ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Session expired. Please log in again.'),
-            backgroundColor: Colors.red,
-          ),
-        );
+            const SnackBar(
+              content: Text('Session expired. Please log in again.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (context) => const LoginScreen()),
+          );
+        });
+      } else {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (context) => const LoginScreen()),
         );
-      });
-    } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => const LoginScreen()),
-      );
-    }
+      }
   }
 
   @override
