@@ -23,11 +23,11 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
 
   String? _selectedCategory; // Holds the selected category value
   final List<String> _categories = [
-    'potholes',
-    'streetlight',
-    'water_leakage',
-    'garbage',
-    'Other'
+    'Potholes',
+    'Street Light',
+    'Water Leakage',
+    'Garbage',
+    'Not Labelled'
   ];
 
   File? _pickedImage; // hold the File object for the selected image.

@@ -6,6 +6,7 @@ import 'package:smart_civic_app/screens/issue_detail_screen.dart';
 import 'package:smart_civic_app/providers/app_provider.dart';
 import 'package:smart_civic_app/screens/issue_map_screen.dart'; 
 import 'package:smart_civic_app/screens/login_screen.dart';
+import 'package:smart_civic_app/screens/register_authority_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -420,6 +421,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             // backgroundColor: Theme.of(context).appBarTheme.backgroundColor, // Use app bar theme color
             backgroundColor: Colors.blue,
             actions: [
+              IconButton(
+                icon: Icon(Icons.person_add),
+                tooltip: 'Register Authority',
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (context) => RegisterAuthorityScreen()),
+                  );
+                },
+              ),
               IconButton(
                 icon: const Icon(Icons.logout),
                 onPressed: _logout,

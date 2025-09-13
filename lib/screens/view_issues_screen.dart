@@ -245,8 +245,11 @@ class _ViewIssuesScreenState extends State<ViewIssuesScreen> {
                         items: [
                           const DropdownMenuItem<String>(value: null, child: Text('All Statuses')),
                           const DropdownMenuItem<String>(value: 'Pending', child: Text('Pending')),
-                          const DropdownMenuItem<String>(value: 'In_Progress', child: Text('In Progress')),
+                          const DropdownMenuItem<String>(value: 'In Progress', child: Text('In Progress')),
+                          const DropdownMenuItem<String>(value: 'Rejected', child: Text('Rejected')),
                           const DropdownMenuItem<String>(value: 'Resolved', child: Text('Resolved')),
+                          const DropdownMenuItem<String>(value: 'Verifying', child: Text('Verifying')),
+                          const DropdownMenuItem<String>(value: 'Accepted', child: Text('Accepted')),
                         ],
                         onChanged: (String? newValue) {
                           setState(() {
