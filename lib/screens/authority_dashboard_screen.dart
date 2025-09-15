@@ -42,7 +42,7 @@ class _AuthorityDashboardScreenState extends State<AuthorityDashboardScreen> {
       case 'Verifying': return Colors.indigo;
       case 'Accepted': return Colors.green;
       case 'assigned_to_authority': return Colors.purple; // Authority's initial view
-      case 'In_Progress': return Colors.blue;
+      case 'In Progress': return Colors.blue;
       case 'Resolved': return Colors.teal;
       case 'Rejected': return Colors.red;
       default: return Colors.grey;
@@ -230,7 +230,7 @@ class _AuthorityDashboardScreenState extends State<AuthorityDashboardScreen> {
                   elevation: 3,
                   child: InkWell(
                     onTap: () {
-                      // Navigate to the IssueActionScreen (to be created/modified)
+                      // Navigate to the IssueActionScreen 
                       // This screen will allow the authority to change status
                       Navigator.of(context).push(
                         MaterialPageRoute(

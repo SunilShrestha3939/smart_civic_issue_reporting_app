@@ -1,9 +1,15 @@
 // lib/screens/authority_issue_action_screen.dart
-
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_civic_app/models/issue.dart';
 import 'package:smart_civic_app/providers/app_provider.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:smart_civic_app/utils/constants.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+
 
 class AuthorityIssueActionScreen extends StatefulWidget {
   final Issue issue;
@@ -17,6 +23,7 @@ class AuthorityIssueActionScreen extends StatefulWidget {
 class _AuthorityIssueActionScreenState extends State<AuthorityIssueActionScreen> {
   late String _selectedStatus; // Local state for the dropdown
   final List<String> _availableStatuses = ['In_progress', 'Resolved']; // Statuses authorities can set
+  File? _evidenceImage;
 
   @override
   void initState() {
@@ -39,28 +46,115 @@ class _AuthorityIssueActionScreenState extends State<AuthorityIssueActionScreen>
     }
   }
 
+  // Future<void> _updateIssueStatus() async {
+  //   final appProvider = Provider.of<AppProvider>(context, listen: false);
+  //   bool success = await appProvider.updateIssueByAuthority(
+  //     issueId: widget.issue.id,
+  //     newStatus: _selectedStatus,
+  //   );
+
+  //   if (success) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text('Issue status updated to $_selectedStatus')),
+  //     );
+  //     // Pop the screen after successful update
+  //     Navigator.of(context).pop();
+  //   } else {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text(appProvider.issuesErrorMessage ?? 'Failed to update issue status.'),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //   }
+  // }
+
   Future<void> _updateIssueStatus() async {
     final appProvider = Provider.of<AppProvider>(context, listen: false);
-    bool success = await appProvider.updateIssueByAuthority(
-      issueId: widget.issue.id,
-      newStatus: _selectedStatus,
-    );
 
-    if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Issue status updated to $_selectedStatus')),
-      );
-      // Pop the screen after successful update
-      Navigator.of(context).pop();
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(appProvider.issuesErrorMessage ?? 'Failed to update issue status.'),
-          backgroundColor: Colors.red,
+    if (_selectedStatus == 'Resolved') {
+      if (_evidenceImage == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Please provide an evidence image for resolution.')),
+        );
+        return;
+      }
+
+      // Prepare multipart request
+      final url = Uri.parse('${AppConstants.baseUrl}/issues/${widget.issue.id}/'); // Adjust endpoint as needed
+      final token = appProvider.authToken;
+
+      var request = http.MultipartRequest('PATCH', url);
+      request.headers['Authorization'] = 'Bearer $token';
+      request.fields['status'] = 'Resolved';
+
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          'image_after_fix', // Backend should expect this key
+          _evidenceImage!.path,
+          filename: _evidenceImage!.path.split('/').last,
         ),
       );
+
+      try {
+        final streamedResponse = await request.send();
+        final response = await http.Response.fromStream(streamedResponse);
+
+        if (response.statusCode == 200 || response.statusCode == 201) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Issue marked as resolved with evidence!')),
+          );
+          Navigator.of(context).pop();
+        } else {
+          final errorData = json.decode(response.body);
+          String errorMessage = errorData['detail'] ?? 'Failed to resolve issue.';
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(errorMessage)),
+          );
+        }
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('An error occurred: $e')),
+        );
+      }
+    } else {
+      // Existing logic for other statuses
+      bool success = await appProvider.updateIssueByAuthority(
+        issueId: widget.issue.id,
+        newStatus: _selectedStatus,
+      );
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Issue status updated to $_selectedStatus')),
+        );
+        Navigator.of(context).pop();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(appProvider.issuesErrorMessage ?? 'Failed to update issue status.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
+
+  Future<void> _pickEvidenceImage() async {
+  final ImagePicker picker = ImagePicker();
+  final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+  if (image != null) {
+    setState(() {
+      _evidenceImage = File(image.path);
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Evidence image selected: ${image.name}')),
+    );
+  } else {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('No image selected.')),
+    );
+  }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -251,6 +345,35 @@ class _AuthorityIssueActionScreenState extends State<AuthorityIssueActionScreen>
                 }
               },
             ),
+            const SizedBox(height: 20),
+            //for evidence
+            if (_selectedStatus == 'Resolved')
+              Column(
+                children: [
+                  ListTile(
+                    leading: Icon(Icons.camera_alt, color: Colors.blue),
+                    title: Text(_evidenceImage != null ? 'Evidence Image Selected' : 'Add Evidence Image'),
+                    trailing: _evidenceImage != null
+                        ? Icon(Icons.check_circle, color: Colors.green)
+                        : Icon(Icons.arrow_forward_ios),
+                    onTap: _pickEvidenceImage,
+                    tileColor: Colors.blue.withOpacity(0.05),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  if (_evidenceImage != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10.0),
+                      child: Container(
+                        height: 200,
+                        alignment: Alignment.center,
+                        child: Image.file(_evidenceImage!, width: double.infinity),
+                      ),
+                    ),
+                ],
+              ),
+            
+
+
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,

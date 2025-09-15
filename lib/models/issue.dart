@@ -7,6 +7,8 @@ class Issue {
   final String category;
   final String status;
   final String? imageUrl; // Optional image URL
+  final String? evidenceImageUrl;
+
   final double latitude; // Optional latitude
   final double longitude; // Optional longitude
   final DateTime reportedAt;
@@ -23,6 +25,7 @@ class Issue {
     required this.category,
     required this.status,
     this.imageUrl,
+    this.evidenceImageUrl,
     required this.latitude,
     required this.longitude,
     required this.reportedAt,
@@ -44,6 +47,7 @@ class Issue {
     category: json['issue_type'] ?? 'General', // Use issue_type as category fallback
     status: json['status'] ?? 'Pending',
     imageUrl: json['image'] ?? '',
+    evidenceImageUrl: json['image_after_fix'] ?? '' ,
     latitude: double.tryParse(json['latitude'].toString()) ?? 0.0,
     longitude: double.tryParse(json['longitude'].toString()) ?? 0.0,
     reportedAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
@@ -68,6 +72,7 @@ class Issue {
       'category': category,
       'status': status,
       'image_url': imageUrl,
+      'evidence_image_url': evidenceImageUrl,
       'latitude': latitude,
       'longitude': longitude,
       'reported_at': reportedAt.toIso8601String(),

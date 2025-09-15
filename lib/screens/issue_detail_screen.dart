@@ -104,6 +104,37 @@ class IssueDetailScreen extends StatelessWidget {
                   // TODO: Add a map widget here on Day 14
                 ],
               ),
+              // for evidence image
+              if (issue.status == 'Resolved' && issue.evidenceImageUrl != null && issue.evidenceImageUrl!.isNotEmpty)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Resolution Evidence:',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 10),
+                    Image.network(
+                      issue.evidenceImageUrl!,
+                      height: 200,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          height: 200,
+                          color: Colors.grey[300],
+                          child: const Center(
+                            child: Text('Evidence image not available or failed to load',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.grey),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                ),
             Text(
               'Reported On: ${issue.reportedAt.toLocal().toString().split('.')[0]}',
               style: const TextStyle(fontSize: 14, color: Colors.grey),
